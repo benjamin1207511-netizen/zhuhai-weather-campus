@@ -772,7 +772,7 @@ function renderCampus(data) {
 function downloadAppBlock() {
   return `
     <div class="install-download">
-      <p class="install-download-note">需要保存或分享？下载完整 APP ZIP（约 3.4 MB，含源码，不是原生 APK）。</p>
+      <p class="install-download-note">需要保存或分享？下载完整 APP ZIP（含源码，不是原生 APK）。</p>
       <button class="secondary-btn" type="button" data-action="download-app">${DOWNLOAD_SVG} 下载 APP ZIP</button>
     </div>`;
 }

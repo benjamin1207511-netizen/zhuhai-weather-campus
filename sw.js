@@ -1,5 +1,5 @@
 /* 珠海天气 · 校园版 — offline shell + notification click handler. */
-const CACHE_NAME = 'zhuhai-weather-shell-v9';
+const CACHE_NAME = 'zhuhai-weather-shell-v10';
 const APP_SHELL = [
   './',
   './index.html',
