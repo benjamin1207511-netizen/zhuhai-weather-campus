@@ -13,6 +13,7 @@ import {
 } from './advice.js';
 
 const APP_VERSION = '1.0.0';
+const APP_ZIP_URL = 'https://benjamin1207511-netizen.github.io/zhuhai-weather-campus/downloads/zhuhai-weather-app.zip';
 const CACHE_KEY = 'zhuhai-weather.cache.v1';
 const PREFS_KEY = 'zhuhai-weather.prefs.v1';
 const WARNING_IDS_KEY = 'zhuhai-weather.warning-ids.v1';
@@ -60,6 +61,13 @@ const SHARE_SVG = `
   <circle cx="18" cy="19" r="2.4"></circle>
   <path d="m8.1 10.9 7.8-4.6"></path>
   <path d="m8.1 13.1 7.8 4.6"></path>
+</svg>`;
+
+const DOWNLOAD_SVG = `
+<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <path d="M12 3v11"></path>
+  <path d="m7.5 10 4.5 4.5 4.5-4.5"></path>
+  <path d="M4 20h16"></path>
 </svg>`;
 
 function escapeHtml(value) {
@@ -761,6 +769,14 @@ function renderCampus(data) {
     </div>`;
 }
 
+function downloadAppBlock() {
+  return `
+    <div class="install-download">
+      <p class="install-download-note">需要保存或分享？下载完整 APP ZIP（约 3.4 MB，含源码，不是原生 APK）。</p>
+      <button class="secondary-btn" type="button" data-action="download-app">${DOWNLOAD_SVG} 下载 APP ZIP</button>
+    </div>`;
+}
+
 function installCard() {
   if (state.isStandalone) {
     return `
@@ -770,6 +786,7 @@ function installCard() {
           <div class="card-head-copy"><h2>安装到桌面</h2><p>已以独立应用方式运行</p></div>
         </div>
         <p class="settings-copy">当前窗口已经是独立应用模式。你也可以在手机浏览器菜单里把它固定到主屏幕。</p>
+        ${downloadAppBlock()}
       </article>`;
   }
   const hasPrompt = Boolean(state.installPrompt);
@@ -783,6 +800,7 @@ function installCard() {
         ? '点击按钮后按浏览器提示安装。安装后可以从桌面、开始菜单或手机主屏幕直接打开。'
         : '当前浏览器没有自动弹出安装提示。点击按钮查看安装方法：Chrome / Edge 可在菜单里选择“安装应用”，iPhone Safari 可选择“添加到主屏幕”。需要通过本地服务器或 HTTPS 打开。'}</p>
       <button class="secondary-btn" type="button" data-action="install-app">安装到桌面</button>
+      ${downloadAppBlock()}
     </article>`;
 }
 
@@ -1189,6 +1207,21 @@ async function installApp() {
   renderAll({ preserveScroll: true });
 }
 
+function downloadApp() {
+  if (navigator.onLine === false) {
+    showToast('当前网络不可用，无法下载 APP ZIP', 'error');
+    return;
+  }
+  const link = document.createElement('a');
+  link.href = APP_ZIP_URL;
+  link.download = 'zhuhai-weather-app.zip';
+  link.rel = 'noopener';
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  showToast('已开始下载 APP ZIP', 'info');
+}
+
 async function copyText(text) {
   try {
     await navigator.clipboard.writeText(text);
@@ -1320,6 +1353,9 @@ function setupListeners() {
         break;
       case 'install-app':
         installApp();
+        break;
+      case 'download-app':
+        downloadApp();
         break;
       case 'select-district': {
         const district = target.dataset.district;

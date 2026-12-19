@@ -10,6 +10,7 @@
 - 在线网站：<https://benjamin1207511-netizen.github.io/zhuhai-weather-campus/>
 - 源码仓库：<https://github.com/benjamin1207511-netizen/zhuhai-weather-campus>
 - 下载源代码：打开仓库后点击 **Code → Download ZIP**，或在 Releases 中下载 `zhuhai-weather-app.zip`。
+- 站内下载：打开在线网站 → **我的 → 安装到桌面 → 下载 APP ZIP**，或直接访问 <https://benjamin1207511-netizen.github.io/zhuhai-weather-campus/downloads/zhuhai-weather-app.zip>。
 - 安装为 App：用 Chrome / Edge 打开在线网站，使用地址栏安装图标或菜单中的“安装应用”；手机 Chrome 可“添加到主屏幕”，iPhone Safari 可“分享 → 添加到主屏幕”。
 
 ![首页截图](screenshots/home.png)
@@ -31,12 +32,13 @@
   - 110 / 119 / 120 / 12121 紧急联系卡
   - “分享今日提醒”按钮，方便发到班级群或家庭群
 - **可安装**：带 Manifest、图标和 Service Worker，Chrome / Edge 可安装为应用；iPhone Safari 可添加到主屏幕。
+- **下载 APP ZIP**：在“我的 → 安装到桌面”里提供下载按钮，下载完整网站 ZIP（约 3.4 MB，含源码；不是原生 APK）。
 - **离线可用**：没有网络时显示上次缓存的数据，不会白屏。
 - **预警提醒**：应用打开时会定时检查新预警；授权后可通过系统通知提醒。支持发送测试通知。
 - **自动刷新**：每 60 秒检查一次官方数据；切回页面时也会立即检查。
 - **深色模式**：跟随系统自动切换。
 - **无个人信息收集**：不需要注册，不申请定位权限，不收集姓名、手机号或账号信息。
-- **界面内无超链接**：所有入口都使用按钮或纯文本；电话只显示号码，不跳转；官网、台风路径和数据来源不再作为链接出现。
+- **界面内无其他外部链接**：电话只显示号码，不跳转；官网、台风路径和数据来源不再作为链接出现。唯一新增的下载入口是一个按钮，由脚本触发 ZIP 下载，不进行页面跳转。
 
 ## 数据来源
 
@@ -87,6 +89,8 @@ PWA 需要 **HTTPS** 或 **localhost** 才能安装和注册 Service Worker。
 - **Android Chrome**：菜单 → “安装应用”或“添加到主屏幕”。
 - **iPhone Safari**：分享按钮 → “添加到主屏幕”。
 - 页面里的“我的 → 安装到桌面”会显示操作提示；如果没有自动安装弹窗，按提示使用浏览器菜单即可。
+
+![安装到桌面与下载入口](screenshots/me-install.png)
 
 当前交付是可安装的 **PWA 原型**，不是原生 APK。后续如果需要原生安装包，可以用 Capacitor 或 Trusted Web Activity 包装；本轮没有使用 Android SDK 打包。
 
