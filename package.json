@@ -1,0 +1,14 @@
+{
+  "name": "zhuhai-weather-campus",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A high-school-focused PWA using the Zhuhai Meteorological Bureau's public forecast and warning data.",
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test tests/logic.test.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
