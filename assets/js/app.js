@@ -14,7 +14,10 @@ import {
 
 const APP_VERSION = '1.0.0';
 const APP_ZIP_URL = 'https://benjamin1207511-netizen.github.io/zhuhai-weather-campus/downloads/zhuhai-weather-app.zip';
+const APP_APK_URL = 'https://benjamin1207511-netizen.github.io/zhuhai-weather-campus/downloads/zhuhai-weather-campus.apk';
 const IS_ANDROID_APP = /ZhuhaiWeatherCampusApp\//.test(navigator.userAgent);
+const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent)
+  || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const CACHE_KEY = 'zhuhai-weather.cache.v1';
 const PREFS_KEY = 'zhuhai-weather.prefs.v1';
 const WARNING_IDS_KEY = 'zhuhai-weather.warning-ids.v1';
@@ -772,14 +775,32 @@ function renderCampus(data) {
 
 function downloadAppBlock() {
   if (IS_ANDROID_APP) return '';
+  if (IS_IOS) {
+    return `
+      <div class="install-download">
+        <p class="install-download-note">iPhone / iPad 无法安装 APK。请使用 Safari 的“分享 → 添加到主屏幕”，即可像 App 一样打开。</p>
+        <button class="secondary-btn" type="button" data-action="download-app">${DOWNLOAD_SVG} 下载源码 ZIP</button>
+      </div>`;
+  }
   return `
     <div class="install-download">
-      <p class="install-download-note">需要保存或分享？下载完整 APP ZIP（含源码，不是原生 APK）。</p>
-      <button class="secondary-btn" type="button" data-action="download-app">${DOWNLOAD_SVG} 下载 APP ZIP</button>
+      <p class="install-download-note">安卓手机下载 APK 后直接安装，不需要解压。源码 ZIP 仅用于保存或部署网站。</p>
+      <button class="secondary-btn" type="button" data-action="download-apk">${DOWNLOAD_SVG} 下载安卓 APK</button>
+      <button class="secondary-btn" type="button" data-action="download-app">${DOWNLOAD_SVG} 下载源码 ZIP</button>
     </div>`;
 }
 
 function installCard() {
+  if (IS_ANDROID_APP) {
+    return `
+      <article class="card settings-card">
+        <div class="card-head">
+          <div class="icon-badge">📲</div>
+          <div class="card-head-copy"><h2>安卓 App 版本</h2><p>已以独立应用方式运行</p></div>
+        </div>
+        <p class="settings-copy">当前正在使用安卓安装包。界面与网页版一致，天气数据仍来自珠海市气象局公开接口。</p>
+      </article>`;
+  }
   if (state.isStandalone) {
     return `
       <article class="card settings-card">
@@ -796,7 +817,7 @@ function installCard() {
     <article class="card settings-card">
       <div class="card-head">
         <div class="icon-badge">📲</div>
-        <div class="card-head-copy"><h2>安装到桌面</h2><p>像一个真正的天气 App 一样打开</p></div>
+        <div class="card-head-copy"><h2>安装到桌面</h2><p>安装成 App，或下载安卓安装包</p></div>
       </div>
       <p class="settings-copy">${hasPrompt
         ? '点击按钮后按浏览器提示安装。安装后可以从桌面、开始菜单或手机主屏幕直接打开。'
@@ -1209,19 +1230,32 @@ async function installApp() {
   renderAll({ preserveScroll: true });
 }
 
-function downloadApp() {
-  if (navigator.onLine === false) {
-    showToast('当前网络不可用，无法下载 APP ZIP', 'error');
-    return;
-  }
+function triggerDownload(url, filename) {
   const link = document.createElement('a');
-  link.href = APP_ZIP_URL;
-  link.download = 'zhuhai-weather-app.zip';
+  link.href = url;
+  link.download = filename;
   link.rel = 'noopener';
   document.body.appendChild(link);
   link.click();
   link.remove();
-  showToast('已开始下载 APP ZIP', 'info');
+}
+
+function downloadApp() {
+  if (navigator.onLine === false) {
+    showToast('当前网络不可用，无法下载源码 ZIP', 'error');
+    return;
+  }
+  triggerDownload(APP_ZIP_URL, 'zhuhai-weather-app.zip');
+  showToast('已开始下载源码 ZIP', 'info');
+}
+
+function downloadApk() {
+  if (navigator.onLine === false) {
+    showToast('当前网络不可用，无法下载安卓 APK', 'error');
+    return;
+  }
+  triggerDownload(APP_APK_URL, 'zhuhai-weather-campus.apk');
+  showToast('已开始下载安卓 APK', 'info');
 }
 
 async function copyText(text) {
@@ -1358,6 +1392,9 @@ function setupListeners() {
         break;
       case 'download-app':
         downloadApp();
+        break;
+      case 'download-apk':
+        downloadApk();
         break;
       case 'select-district': {
         const district = target.dataset.district;
