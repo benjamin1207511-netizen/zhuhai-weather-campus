@@ -1,25 +1,25 @@
 {
   "source": "香港天文台区域降雨临近预报",
   "sourceUrl": "https://data.weather.gov.hk/weatherAPI/hko_data/F3/Gridded_rainfall_nowcast.csv",
-  "updatedAt": "2026-12-19T23:12:00+08:00",
+  "updatedAt": "2026-12-20T03:00:00+08:00",
   "periodMinutes": 30,
   "units": "mm per 30 minutes",
   "periods": [
     {
-      "endingAt": "2026-12-19T23:42:00+08:00",
-      "endingLocal": "23:42"
+      "endingAt": "2026-12-20T03:30:00+08:00",
+      "endingLocal": "03:30"
     },
     {
-      "endingAt": "2026-12-20T00:12:00+08:00",
-      "endingLocal": "00:12"
+      "endingAt": "2026-12-20T04:00:00+08:00",
+      "endingLocal": "04:00"
     },
     {
-      "endingAt": "2026-12-20T00:42:00+08:00",
-      "endingLocal": "00:42"
+      "endingAt": "2026-12-20T04:30:00+08:00",
+      "endingLocal": "04:30"
     },
     {
-      "endingAt": "2026-12-20T01:12:00+08:00",
-      "endingLocal": "01:12"
+      "endingAt": "2026-12-20T05:00:00+08:00",
+      "endingLocal": "05:00"
     }
   ],
   "districts": {
@@ -27,34 +27,34 @@
       "gridLat": 22.268,
       "gridLon": 113.579,
       "values": [
-        0.0,
-        0.04,
-        0.0,
-        0.01
+        5.4,
+        2.92,
+        0.26,
+        0.46
       ],
-      "twoHour": 0.05
+      "twoHour": 9.04
     },
     "斗门区": {
       "gridLat": 22.214,
       "gridLon": 113.287,
       "values": [
-        0.0,
-        0.01,
-        0.04,
-        0.0
+        0.82,
+        0.23,
+        0.29,
+        0.08
       ],
-      "twoHour": 0.05
+      "twoHour": 1.42
     },
     "金湾区": {
       "gridLat": 22.142,
       "gridLon": 113.365,
       "values": [
-        0.0,
-        0.0,
-        0.0,
-        0.0
+        2.54,
+        0.98,
+        0.1,
+        0.19
       ],
-      "twoHour": 0.0
+      "twoHour": 3.81
     }
   }
 }
