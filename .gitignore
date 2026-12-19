@@ -4,3 +4,9 @@ Thumbs.db
 *.log
 .env
 .env.*
+android/.gradle/
+android/local.properties
+android/app/build/
+android/build/
+.idea/
+*.iml

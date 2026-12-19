@@ -14,6 +14,7 @@ import {
 
 const APP_VERSION = '1.0.0';
 const APP_ZIP_URL = 'https://benjamin1207511-netizen.github.io/zhuhai-weather-campus/downloads/zhuhai-weather-app.zip';
+const IS_ANDROID_APP = /ZhuhaiWeatherCampusApp\//.test(navigator.userAgent);
 const CACHE_KEY = 'zhuhai-weather.cache.v1';
 const PREFS_KEY = 'zhuhai-weather.prefs.v1';
 const WARNING_IDS_KEY = 'zhuhai-weather.warning-ids.v1';
@@ -770,6 +771,7 @@ function renderCampus(data) {
 }
 
 function downloadAppBlock() {
+  if (IS_ANDROID_APP) return '';
   return `
     <div class="install-download">
       <p class="install-download-note">需要保存或分享？下载完整 APP ZIP（含源码，不是原生 APK）。</p>
@@ -1376,7 +1378,7 @@ function setupListeners() {
 }
 
 async function registerServiceWorker() {
-  if (!('serviceWorker' in navigator)) return;
+  if (IS_ANDROID_APP || !('serviceWorker' in navigator)) return;
   try {
     const registration = await navigator.serviceWorker.register('./sw.js');
     state.swRegistration = registration;
@@ -1389,7 +1391,8 @@ function init() {
   loadPrefs();
   loadCache();
   state.isStandalone = window.matchMedia('(display-mode: standalone)').matches
-    || window.navigator.standalone === true;
+    || window.navigator.standalone === true
+    || IS_ANDROID_APP;
   state.activeTab = getTabFromHash();
 
   if (state.data && !readWarningBaseline().initialized) {
