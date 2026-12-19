@@ -1,5 +1,5 @@
 /* 珠海天气 · 校园版 — offline shell + notification click handler. */
-const CACHE_NAME = 'zhuhai-weather-shell-v11';
+const CACHE_NAME = 'zhuhai-weather-shell-v15';
 const APP_SHELL = [
   './',
   './index.html',
@@ -14,6 +14,7 @@ const APP_SHELL = [
   './assets/icons/icon-maskable-512.png',
   './assets/icons/apple-touch-icon.png',
   './assets/icons/favicon-32.png',
+  './data/rain-nowcast.json',
 ];
 
 self.addEventListener('install', (event) => {
@@ -51,6 +52,21 @@ self.addEventListener('fetch', (event) => {
           return response;
         })
         .catch(async () => (await caches.match(request)) || caches.match('./index.html')),
+    );
+    return;
+  }
+
+  if (url.pathname.endsWith('/data/rain-nowcast.json')) {
+    event.respondWith(
+      fetch(request)
+        .then((response) => {
+          if (response.ok) {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+          }
+          return response;
+        })
+        .catch(async () => (await caches.match(request)) || Response.error()),
     );
     return;
   }

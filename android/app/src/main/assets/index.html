@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" media="(prefers-color-scheme: light)" content="#0b6d93">
   <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#071521">
-  <meta name="description" content="珠海天气校园版：把珠海市气象局的官方预报和预警，翻译成高中生看得懂、用得上的校园行动建议。">
+  <meta name="description" content="珠海天气校园版：把珠海市气象局的官方预报、预警和雷达图像，翻译成高中生看得懂、用得上的校园行动建议。">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="珠海天气">
@@ -49,6 +49,7 @@
     <main id="main">
       <section class="view" id="view-home" data-view="home" aria-label="今天天气"></section>
       <section class="view" id="view-alerts" data-view="alerts" aria-label="气象预警" hidden></section>
+      <section class="view" id="view-radar" data-view="radar" aria-label="雷达与短时降水" hidden></section>
       <section class="view" id="view-campus" data-view="campus" aria-label="校园天气" hidden></section>
       <section class="view" id="view-me" data-view="me" aria-label="我的设置" hidden></section>
     </main>
@@ -72,6 +73,16 @@
           <span class="tab-badge" id="alertBadge" hidden></span>
         </span>
         <span class="tab-label">预警</span>
+      </button>
+      <button class="tab" type="button" data-action="go" data-tab="radar">
+        <span class="tab-circle">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"></circle>
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 12 19 5"></path>
+          </svg>
+        </span>
+        <span class="tab-label">雷达</span>
       </button>
       <button class="tab" type="button" data-action="go" data-tab="campus">
         <span class="tab-circle">

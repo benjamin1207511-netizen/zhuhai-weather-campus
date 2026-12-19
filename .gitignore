@@ -10,3 +10,5 @@ android/app/build/
 android/build/
 .idea/
 *.iml
+__pycache__/
+*.pyc

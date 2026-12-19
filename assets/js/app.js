@@ -15,6 +15,9 @@ import {
 const APP_VERSION = '1.0.0';
 const APP_ZIP_URL = 'https://benjamin1207511-netizen.github.io/zhuhai-weather-campus/downloads/zhuhai-weather-app.zip';
 const APP_APK_URL = 'https://benjamin1207511-netizen.github.io/zhuhai-weather-campus/downloads/zhuhai-weather-campus.apk';
+const RADAR_BASE_URL = 'https://weather.zhuhai.gov.cn';
+const NOWCAST_URL = 'https://benjamin1207511-netizen.github.io/zhuhai-weather-campus/data/rain-nowcast.json';
+const NOWCAST_FALLBACK_URL = './data/rain-nowcast.json';
 const IS_ANDROID_APP = /ZhuhaiWeatherCampusApp\//.test(navigator.userAgent);
 const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent)
   || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -22,7 +25,9 @@ const CACHE_KEY = 'zhuhai-weather.cache.v1';
 const PREFS_KEY = 'zhuhai-weather.prefs.v1';
 const WARNING_IDS_KEY = 'zhuhai-weather.warning-ids.v1';
 const REFRESH_MS = 60_000;
-const TAB_IDS = ['home', 'alerts', 'campus', 'me'];
+const NOWCAST_REFRESH_MS = 5 * 60_000;
+const TAB_IDS = ['home', 'alerts', 'radar', 'campus', 'me'];
+const TAB_TITLES = { alerts: '预警', radar: '雷达', campus: '校园', me: '我的' };
 
 const state = {
   data: null,
@@ -41,6 +46,12 @@ const state = {
   cacheSavedAt: null,
   lastCheckedAt: null,
   openGuideIds: new Set(),
+  nowcast: null,
+  nowcastFetchedAt: 0,
+  nowcastError: false,
+  radarFrameIndex: null,
+  radarPlaying: false,
+  radarTimer: null,
 };
 
 let toastTimer = null;
@@ -173,6 +184,91 @@ function getSelectedDistrict(data) {
   return list[0]?.station || '珠海市';
 }
 
+function radarFrames() {
+  return Array.isArray(state.data?.radarFrames) ? state.data.radarFrames : [];
+}
+
+function currentRadarIndex() {
+  const frames = radarFrames();
+  if (!frames.length) return -1;
+  if (
+    state.radarFrameIndex == null
+    || state.radarFrameIndex < 0
+    || state.radarFrameIndex >= frames.length
+  ) {
+    state.radarFrameIndex = frames.length - 1;
+  }
+  return state.radarFrameIndex;
+}
+
+function radarImageSrc(frame) {
+  return `${RADAR_BASE_URL}${frame.uri}`;
+}
+
+function applyRadarFrame() {
+  const frames = radarFrames();
+  const index = currentRadarIndex();
+  const frame = frames[index];
+  if (!frame) return;
+  const image = document.getElementById('radarImage');
+  if (image) image.src = radarImageSrc(frame);
+  const time = document.getElementById('radarTime');
+  if (time) time.textContent = formatDateTime(frame.dt);
+  const range = document.getElementById('radarFrameRange');
+  if (range) {
+    range.value = String(index);
+    range.setAttribute('aria-valuetext', formatDateTime(frame.dt));
+  }
+  const live = document.getElementById('radarLive');
+  if (live) live.textContent = index === frames.length - 1 ? '最新' : `第 ${index + 1} / ${frames.length} 帧`;
+}
+
+function setRadarPlaying(playing) {
+  state.radarPlaying = playing;
+  if (state.radarTimer) {
+    window.clearInterval(state.radarTimer);
+    state.radarTimer = null;
+  }
+  if (!playing) return;
+  state.radarTimer = window.setInterval(() => {
+    const frames = radarFrames();
+    if (frames.length < 2) return;
+    state.radarFrameIndex = (currentRadarIndex() + 1) % frames.length;
+    applyRadarFrame();
+  }, 650);
+}
+
+async function loadNowcast(force = false) {
+  if (!force && state.nowcast && Date.now() - state.nowcastFetchedAt < NOWCAST_REFRESH_MS) return;
+  const candidates = IS_ANDROID_APP
+    ? [NOWCAST_URL, NOWCAST_FALLBACK_URL]
+    : [NOWCAST_FALLBACK_URL, NOWCAST_URL];
+  let lastError = null;
+  for (const url of candidates) {
+    try {
+      const response = await fetch(url, { cache: 'no-store' });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const data = await response.json();
+      if (!data || !data.districts || !Array.isArray(data.periods)) {
+        throw new Error('短时外推数据格式不正确');
+      }
+      state.nowcast = data;
+      state.nowcastFetchedAt = Date.now();
+      state.nowcastError = false;
+      if (state.activeTab === 'radar') renderAll({ preserveScroll: true });
+      else renderView('radar');
+      return;
+    } catch (error) {
+      lastError = error;
+    }
+  }
+  state.nowcastError = true;
+  state.nowcastFetchedAt = Date.now();
+  if (state.activeTab === 'radar') renderAll({ preserveScroll: true });
+  else renderView('radar');
+  if (force) showToast(`短时外推读取失败：${lastError?.message || '请稍后再试'}`, 'error');
+}
+
 function chinaHour() {
   const parts = new Intl.DateTimeFormat('en-GB', {
     timeZone: 'Asia/Shanghai',
@@ -303,7 +399,7 @@ function offlineBanner() {
 function officialFooter() {
   return `
     <footer class="official-footer">
-      <p>数据来源：珠海市气象局。预报、预警和防御指引以官方最新发布为准。</p>
+      <p>数据来源：珠海市气象局；短时降雨外推：香港天文台。预报、预警和防御指引以官方最新发布为准。</p>
       <p class="fine-print">本应用为非官方学生作品，与珠海市气象局没有隶属或授权关系。</p>
     </footer>`;
 }
@@ -895,7 +991,7 @@ function renderMe(data) {
             <p>不收集姓名、手机号、位置或账号信息</p>
           </div>
         </div>
-        <p class="settings-copy">区域偏好、提醒开关和最近一次天气缓存只保存在当前浏览器。天气数据直接来自珠海市气象局的公开接口。</p>
+        <p class="settings-copy">区域偏好、提醒开关和最近一次天气缓存只保存在当前浏览器。天气实况、预报、预警和雷达图像来自珠海市气象局公开接口；短时降雨外推来自香港天文台的区域雷达临近预报。</p>
       </article>
       <article class="card settings-card">
         <div class="card-head">
@@ -946,6 +1042,122 @@ function renderHome(data) {
     </div>`;
 }
 
+function renderNowcastCard(data) {
+  const nowcast = state.nowcast;
+  if (!nowcast) {
+    return `
+      <article class="card">
+        <div class="card-head">
+          <div class="icon-badge">🌦️</div>
+          <div class="card-head-copy"><h2>未来 2 小时降水</h2><p>雷达区域外推</p></div>
+        </div>
+        <p class="settings-copy">${state.nowcastError ? '短时降雨外推暂不可用，请稍后再试。' : '正在读取短时降雨外推…'}</p>
+        ${state.nowcastError ? '<button class="secondary-btn" type="button" data-action="refresh-nowcast">重新读取</button>' : ''}
+      </article>`;
+  }
+
+  const districts = nowcast.districts || {};
+  const names = Object.keys(districts);
+  if (!names.length) return '';
+  const preferred = getSelectedDistrict(data);
+  const selectedName = districts[preferred] ? preferred : names[0];
+  const selected = districts[selectedName] || {};
+  const values = Array.isArray(selected.values) ? selected.values.map((value) => Number(value) || 0) : [];
+  const periods = Array.isArray(nowcast.periods) ? nowcast.periods : [];
+  const total = values.reduce((sum, value) => sum + value, 0);
+  const maxValue = Math.max(...values, 0.1);
+  const firstWet = values.findIndex((value) => value >= 0.05);
+  let headline = '未来 2 小时暂无明显降水';
+  if (firstWet >= 0) {
+    const ending = periods[firstWet]?.endingLocal;
+    headline = ending ? `预计 ${ending} 前后有雨` : '未来 2 小时可能有雨';
+  } else if (total >= 0.05) {
+    headline = '未来 2 小时可能有少量降水';
+  }
+  const updatedMs = Date.parse(nowcast.updatedAt);
+  const stale = Number.isFinite(updatedMs) && Date.now() - updatedMs > 60 * 60_000;
+
+  const districtButtons = names.map((name) => `
+    <button type="button" class="segment-btn ${name === selectedName ? 'is-active' : ''}"
+      data-action="select-district" data-district="${escapeHtml(name)}"
+      aria-pressed="${name === selectedName}">${escapeHtml(name.replace(/区$/, ''))}</button>`).join('');
+
+  const bars = values.map((value, index) => {
+    const ending = periods[index]?.endingLocal || `+${(index + 1) * 30}分`;
+    const height = value > 0 ? Math.max(8, Math.round((value / maxValue) * 100)) : 0;
+    return `
+      <div class="rain-bar-col">
+        <span class="rain-bar-value">${value.toFixed(1)}</span>
+        <div class="rain-bar"><span class="rain-bar-fill" style="height:${height}%"></span></div>
+        <span class="rain-bar-label">${escapeHtml(ending)}</span>
+      </div>`;
+  }).join('');
+
+  return `
+    <article class="card nowcast-card">
+      <div class="card-head">
+        <div class="icon-badge">🌦️</div>
+        <div class="card-head-copy"><h2>未来 2 小时降水</h2><p>雷达区域外推 · 每 30 分钟一个时段</p></div>
+      </div>
+      <div class="segmented" role="group" aria-label="选择区域">${districtButtons}</div>
+      <div class="nowcast-headline">
+        <strong>${escapeHtml(headline)}</strong>
+        <span>预测累计 ${total.toFixed(1)} mm</span>
+      </div>
+      <div class="rain-bars" role="img" aria-label="${escapeHtml(selectedName)}未来两小时每半小时预测雨量">
+        ${bars}
+      </div>
+      <p class="tiny-note">每柱为截至所示时间的 30 分钟累计预测雨量（mm）。</p>
+      <p class="tiny-note">短时外推：香港天文台区域降雨临近预报（覆盖珠江口及珠海所在区域），更新于 ${escapeHtml(formatDateTime(updatedMs))}${stale ? ' · 数据可能已过期' : ''}。</p>
+    </article>`;
+}
+
+function renderRadar(data) {
+  const frames = data.radarFrames || [];
+  const index = currentRadarIndex();
+  const frame = frames[index];
+  if (frames.length && frame && state.radarFrameIndex == null) state.radarFrameIndex = frames.length - 1;
+  const radarCard = frames.length && frame
+    ? `
+      <article class="card">
+        <div class="card-head">
+          <div class="icon-badge">📡</div>
+          <div class="card-head-copy"><h2>雷达回波</h2><p>珠海市气象局 · 每 6 分钟更新</p></div>
+        </div>
+        <div class="radar-stage">
+          <img class="radar-image" id="radarImage" src="${escapeHtml(radarImageSrc(frame))}" alt="珠海市气象局最新雷达回波图">
+        </div>
+        <div class="radar-meta">
+          <span><span id="radarTime">${escapeHtml(formatDateTime(frame.dt))}</span> · <span id="radarLive">${index === frames.length - 1 ? '最新' : `第 ${index + 1} / ${frames.length} 帧`}</span></span>
+          <span class="radar-legend" aria-hidden="true">弱 <i></i> 强</span>
+        </div>
+        <input class="radar-range" id="radarFrameRange" type="range" min="0" max="${Math.max(0, frames.length - 1)}" value="${Math.max(0, index)}" step="1" aria-label="选择雷达时间">
+        <div class="radar-controls">
+          <button class="secondary-btn" type="button" data-action="radar-toggle">${state.radarPlaying ? '暂停雷达动画' : '播放雷达动画'}</button>
+          <button class="ghost-btn" type="button" data-action="radar-latest">最新</button>
+        </div>
+        <p class="tiny-note">雷达图为珠海市气象局公开的 3 km 高度 CAPPI 回波图。</p>
+      </article>`
+    : `
+      <article class="card">
+        <div class="card-head">
+          <div class="icon-badge">📡</div>
+          <div class="card-head-copy"><h2>雷达回波</h2><p>珠海市气象局 · 每 6 分钟更新</p></div>
+        </div>
+        <p class="settings-copy">雷达图像暂时不可用，请稍后再试。</p>
+      </article>`;
+
+  return `
+    <div class="view-inner">
+      ${viewHead('雷达监测 · 短时外推', '短时降水', '看雷达回波，提前判断未来两小时')}
+      ${sourceLine(data)}
+      ${offlineBanner()}
+      ${radarCard}
+      ${renderNowcastCard(data)}
+      <p class="radar-disclaimer">短时降雨外推由香港天文台的区域雷达临近预报数据整理，属于实验性参考，不是官方预警；珠海本地预警和预报请以珠海市气象局发布为准。雷达图像来自珠海市气象局公开接口。</p>
+    </div>`;
+}
+
 function renderLoading() {
   return `
     <div class="view-inner">
@@ -990,6 +1202,9 @@ function renderView(name) {
     case 'alerts':
       target.innerHTML = renderAlerts(state.data);
       break;
+    case 'radar':
+      target.innerHTML = renderRadar(state.data);
+      break;
     case 'campus':
       target.innerHTML = renderCampus(state.data);
       break;
@@ -1023,7 +1238,7 @@ function updateNav() {
   }
   document.title = state.activeTab === 'home'
     ? '珠海天气 · 校园版'
-    : `${state.activeTab === 'alerts' ? '预警' : state.activeTab === 'campus' ? '校园' : '我的'} · 珠海天气校园版`;
+    : `${TAB_TITLES[state.activeTab] || '我的'} · 珠海天气校园版`;
 }
 
 function updateHeader() {
@@ -1069,10 +1284,15 @@ function showToast(message, type = 'info') {
 
 function setTab(tab, { scrollTop = true } = {}) {
   if (!TAB_IDS.includes(tab)) tab = 'home';
+  if (tab !== 'radar' && state.radarPlaying) {
+    setRadarPlaying(false);
+    renderView('radar');
+  }
   state.activeTab = tab;
   applyTabVisibility();
   updateNav();
   if (scrollTop) window.scrollTo({ top: 0, behavior: 'auto' });
+  if (tab === 'radar') loadNowcast();
 }
 
 async function showSystemNotification(title, body, tag = 'zh-warning') {
@@ -1323,6 +1543,18 @@ function setupListeners() {
     if (document.visibilityState === 'visible') refresh();
   });
 
+  document.addEventListener('input', (event) => {
+    const input = event.target;
+    if (!(input instanceof HTMLInputElement) || input.id !== 'radarFrameRange') return;
+    const index = Number(input.value);
+    if (!Number.isFinite(index)) return;
+    state.radarFrameIndex = index;
+    if (state.radarPlaying) setRadarPlaying(false);
+    applyRadarFrame();
+    const button = document.querySelector('[data-action="radar-toggle"]');
+    if (button) button.textContent = '播放雷达动画';
+  });
+
   document.addEventListener('toggle', (event) => {
     const details = event.target;
     if (!(details instanceof HTMLDetailsElement) || !details.classList.contains('guide-details')) return;
@@ -1380,6 +1612,26 @@ function setupListeners() {
       }
       case 'refresh':
         refresh({ manual: true });
+        break;
+      case 'radar-toggle':
+        if (radarFrames().length < 2) {
+          showToast('雷达帧数不足，暂时不能播放动画', 'info');
+          break;
+        }
+        setRadarPlaying(!state.radarPlaying);
+        renderAll({ preserveScroll: true });
+        break;
+      case 'radar-latest': {
+        const frames = radarFrames();
+        if (!frames.length) break;
+        setRadarPlaying(false);
+        state.radarFrameIndex = frames.length - 1;
+        applyRadarFrame();
+        renderAll({ preserveScroll: true });
+        break;
+      }
+      case 'refresh-nowcast':
+        loadNowcast(true);
         break;
       case 'toggle-notify':
         toggleNotifications();
@@ -1440,10 +1692,15 @@ function init() {
   renderAll();
   registerServiceWorker();
   refresh();
+  loadNowcast();
 
   window.setInterval(() => {
     refresh();
   }, REFRESH_MS);
+
+  window.setInterval(() => {
+    loadNowcast();
+  }, NOWCAST_REFRESH_MS);
 }
 
 init();

@@ -155,6 +155,10 @@ export function normalizeMet(raw) {
   const trend = raw?.wxTrend
     ? { desc: String(raw.wxTrend.desc ?? ''), issuingDt: num(raw.wxTrend.issuingDt) }
     : null;
+  const radarFrames = (Array.isArray(raw?.rdrImgArr) ? raw.rdrImgArr : [])
+    .map((item) => ({ dt: num(item.dt), uri: String(item.uri ?? '') }))
+    .filter((item) => Number.isFinite(item.dt) && item.uri)
+    .sort((a, b) => a.dt - b.dt);
 
   const times = [
     station?.dt,
@@ -178,6 +182,7 @@ export function normalizeMet(raw) {
     districtPublishDt: num(raw?.periodWxf2?.publishDt),
     districtForecastDate: num(raw?.periodWxf2?.forecastDate),
     trend,
+    radarFrames,
     lifeIndices,
     sun: raw?.sunMovement
       ? {

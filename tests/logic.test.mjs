@@ -123,3 +123,17 @@ test('invalid 9999 station readings are converted to null', () => {
   assert.equal(data.station.vis, null);
   assert.equal(data.station.temp, null);
 });
+
+test('radar frames are normalized and sorted by time', () => {
+  const raw = sampleRaw();
+  raw.rdrImgArr = [
+    { dt: 2000, uri: '/files/rdr-img/later.gif' },
+    { dt: 1000, uri: '/files/rdr-img/earlier.gif' },
+    { dt: 3000, uri: '' },
+  ];
+  const data = normalizeMet(raw);
+  assert.deepEqual(
+    data.radarFrames.map((frame) => frame.uri),
+    ['/files/rdr-img/earlier.gif', '/files/rdr-img/later.gif'],
+  );
+});

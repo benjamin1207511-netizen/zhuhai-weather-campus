@@ -8,7 +8,7 @@ const target = path.join(root, 'android', 'app', 'src', 'main', 'assets');
 rmSync(target, { recursive: true, force: true });
 mkdirSync(target, { recursive: true });
 
-for (const item of ['index.html', 'manifest.webmanifest', 'assets']) {
+for (const item of ['index.html', 'manifest.webmanifest', 'assets', 'data']) {
   cpSync(path.join(root, item), path.join(target, item), { recursive: true });
 }
 

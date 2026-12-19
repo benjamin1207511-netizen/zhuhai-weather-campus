@@ -22,11 +22,16 @@
 |---|---|
 | ![预警页](screenshots/alerts.png) | ![深色模式](screenshots/home-dark.png) |
 
+| 雷达回波 | 未来 2 小时降水 |
+|---|---|
+| ![雷达回波](screenshots/radar.png) | ![短时降水外推](screenshots/radar-nowcast.png) |
+
 ## 功能
 
 - **官方数据实时读取**：当前实况（珠海站）、7 天预报、分区短时预报、3 条生效预警、天气趋势、生活指数、日出日落和台风动态。
 - **本地 / 分区双标签**：首页参考 MyObservatory 的信息层级，提供“本地预报 / 分区预报”切换；本地页包含天气详情和 7 天预报，分区页展示官方分区短时预报。
 - **今日详情卡**：环形湿度图、风、近 1 小时雨量和能见度，配合线描天气图标。
+- **雷达与短时降水**：新增底部“雷达”页，可以播放/拖动珠海市气象局过去约 2 小时的雷达回波，并按香洲、斗门、金湾显示未来 2 小时每 30 分钟的降雨外推。雷达图像来自珠海市气象局；短时外推使用香港天文台公开的区域雷达临近预报数据，并在界面中明确标注来源和实验性。
 - **预警行动化**：把官方预警信号变成“先做什么”的行动建议；点开可查看官方预警含义与防御指引原文。
 - **高中校园模式**：
   - 今日上学 / 放学简报
@@ -50,9 +55,13 @@
 |---|---|
 | 实况、预报、预警、生活指数、天气趋势等 | 珠海市气象局官网公开接口：`https://weather.zhuhai.gov.cn/met` |
 | 预警信号含义和防御指引 | 珠海市气象局官网公开页面及公开前端数据（整理日期：2026-12-19） |
+| 雷达回波图 | 珠海市气象局官网公开接口的 `rdrImgArr` 图像（Zhu Ao 雷达 CAPPI，239 km 范围） |
+| 未来 2 小时降雨外推 | 香港天文台公开的 [Gridded Rainfall Nowcast](https://data.weather.gov.hk/weatherAPI/hko_data/F3/Gridded_rainfall_nowcast.csv)（F3，覆盖珠江口及周边区域；每 10 分钟自动抓取一次） |
 | 官方入口 | [weather.zhuhai.gov.cn](https://weather.zhuhai.gov.cn/) |
 
 应用直接读取官方公开接口，不需要 API Key。请求方式为浏览器 `GET`，官方接口允许跨域访问。
+
+短时降雨外推不是珠海市气象局发布的产品：它来自香港天文台公开的区域雷达临近预报数据，只作为实验性补充。页面会显示“香港天文台”来源、更新时间和“不是官方预警”的提示；珠海本地预报和预警仍以珠海市气象局为准。
 
 ### 数据字段说明
 
@@ -62,12 +71,15 @@
 - `sevenDayWxf.wxfList`：未来 7 天预报
 - `periodWxf2.districts`：分区短时预报（官方当前提供香洲、斗门、金湾三区）
 - `nationalAwsArr`：国家基本气象站实况（珠海站、斗门站）
+- `rdrImgArr`：珠海市气象局雷达回波序列（约 2 小时、约每 6 分钟一帧）
 - `wxTrend.desc`：天气趋势文字
 - `lifeIndexForecast.lifeIndexArr`：生活指数
 - `sunMovement`：日出、日落
 - `hasCurrentTyphoon`：是否有活跃台风
 
 官方接口和前端页面会更新，如果字段结构发生变化，数据适配层（`assets/js/api.js`）可能需要同步调整。
+
+短时降雨外推由 `tools/fetch_rain_nowcast.py` 抓取并压缩为 `data/rain-nowcast.json`；`.github/workflows/update-rain-nowcast.yml` 每 10 分钟运行一次。页面只读取这个小文件，避免在手机上反复下载 HKO 的完整网格 CSV。
 
 ## 快速开始
 
@@ -145,13 +157,17 @@ zhuhai-weather-app/
 │   └── logic.test.mjs         # 数据标准化和预警规则的单元测试
 ├── tools/
 │   ├── generate_icons.py      # 生成 PWA 图标（需要 Pillow）
-│   └── sync-android-assets.mjs # 把网页资源同步进 Android 工程
+│   ├── sync-android-assets.mjs # 把网页资源同步进 Android 工程
+│   └── fetch_rain_nowcast.py  # 抓取 HKO 区域降雨临近预报
 ├── android/                   # Android WebView 封装工程
+├── data/
+│   └── rain-nowcast.json      # 香洲、斗门、金湾的未来 2 小时降雨外推
 ├── downloads/
 │   ├── zhuhai-weather-app.zip # 源码压缩包
 │   └── zhuhai-weather-campus.apk # Android 安装包
 ├── .github/workflows/
-│   └── build-apk.yml          # GitHub Actions 自动构建 APK
+│   ├── build-apk.yml          # GitHub Actions 自动构建 APK
+│   └── update-rain-nowcast.yml # 定时更新 HKO 短时降雨外推
 └── README.md
 ```
 
@@ -161,7 +177,7 @@ zhuhai-weather-app/
 npm test
 ```
 
-测试覆盖预警颜色标准化、风速/风向转换、官方 JSON 解析、预警排序、停课信号判断、校园简报生成和官方防御指引读取。
+测试覆盖预警颜色标准化、风速/风向转换、官方 JSON 解析、预警排序、停课信号判断、校园简报生成、官方防御指引读取，以及雷达帧排序。
 
 ## 设计说明
 
@@ -202,4 +218,4 @@ npm test
 
 ## 免责声明
 
-本应用是学习与研究用途的原型，不是官方预警发布平台。预报、预警、防御指引和停课安排请以珠海市气象局、教育部门及学校最新发布为准。遇到紧急情况请及时联系老师、家长或拨打 110 / 119 / 120。
+本应用是学习与研究用途的原型，不是官方预警发布平台。预报、预警、防御指引和停课安排请以珠海市气象局、教育部门及学校最新发布为准。雷达页面的未来 2 小时降雨外推来自香港天文台公开的区域雷达临近预报，属于实验性参考，不是珠海市气象局发布的官方短时预报。遇到紧急情况请及时联系老师、家长或拨打 110 / 119 / 120。
