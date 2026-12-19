@@ -817,12 +817,12 @@ function installCard() {
     <article class="card settings-card">
       <div class="card-head">
         <div class="icon-badge">📲</div>
-        <div class="card-head-copy"><h2>安装到桌面</h2><p>安装成 App，或下载安卓安装包</p></div>
+        <div class="card-head-copy"><h2>安装到桌面</h2><p>像真正的天气 App 一样打开</p></div>
       </div>
       <p class="settings-copy">${hasPrompt
         ? '点击按钮后按浏览器提示安装。安装后可以从桌面、开始菜单或手机主屏幕直接打开。'
         : '当前浏览器没有自动弹出安装提示。点击按钮查看安装方法：Chrome / Edge 可在菜单里选择“安装应用”，iPhone Safari 可选择“添加到主屏幕”。需要通过本地服务器或 HTTPS 打开。'}</p>
-      <button class="secondary-btn" type="button" data-action="install-app">安装到桌面</button>
+      <button class="secondary-btn" type="button" data-action="install-app">${IS_IOS ? '查看 iPhone 安装方法' : '安装到桌面'}</button>
       ${downloadAppBlock()}
     </article>`;
 }

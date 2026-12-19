@@ -9,9 +9,12 @@
 
 - 在线网站：<https://benjamin1207511-netizen.github.io/zhuhai-weather-campus/>
 - 源码仓库：<https://github.com/benjamin1207511-netizen/zhuhai-weather-campus>
-- 下载源代码：打开仓库后点击 **Code → Download ZIP**，或在 Releases 中下载 `zhuhai-weather-app.zip`。
-- 站内下载：打开在线网站 → **我的 → 安装到桌面 → 下载 APP ZIP**，或直接访问 <https://benjamin1207511-netizen.github.io/zhuhai-weather-campus/downloads/zhuhai-weather-app.zip>。
+- 安卓 APK：<https://benjamin1207511-netizen.github.io/zhuhai-weather-campus/downloads/zhuhai-weather-campus.apk>
+- 源码 ZIP：<https://benjamin1207511-netizen.github.io/zhuhai-weather-campus/downloads/zhuhai-weather-app.zip>；也可以打开仓库后点击 **Code → Download ZIP**。
+- 站内下载：打开在线网站 → **我的 → 安装到桌面 → 下载安卓 APK / 下载源码 ZIP**。
 - 安装为 App：用 Chrome / Edge 打开在线网站，使用地址栏安装图标或菜单中的“安装应用”；手机 Chrome 可“添加到主屏幕”，iPhone Safari 可“分享 → 添加到主屏幕”。
+
+> **iPhone / iPad 不能用 APK。** APK 是 Android 安装包格式，iOS 系统不能安装。iPhone / iPad 请使用 Safari 的“分享 → 添加到主屏幕”把网站安装成桌面 App。
 
 ![首页截图](screenshots/home.png)
 
@@ -32,13 +35,14 @@
   - 110 / 119 / 120 / 12121 紧急联系卡
   - “分享今日提醒”按钮，方便发到班级群或家庭群
 - **可安装**：带 Manifest、图标和 Service Worker，Chrome / Edge 可安装为应用；iPhone Safari 可添加到主屏幕。
-- **下载 APP ZIP**：在“我的 → 安装到桌面”里提供下载按钮，下载完整网站 ZIP（含源码；不是原生 APK）。
+- **安卓 APK**：在“我的 → 安装到桌面”里提供“下载安卓 APK”，下载后直接安装，无需解压；APK 使用 WebView 封装并内置当前网页界面。
+- **源码 ZIP**：同一处也保留源码 ZIP 下载，适合备份或部署到其他静态托管。
 - **离线可用**：没有网络时显示上次缓存的数据，不会白屏。
 - **预警提醒**：应用打开时会定时检查新预警；授权后可通过系统通知提醒。支持发送测试通知。
 - **自动刷新**：每 60 秒检查一次官方数据；切回页面时也会立即检查。
 - **深色模式**：跟随系统自动切换。
 - **无个人信息收集**：不需要注册，不申请定位权限，不收集姓名、手机号或账号信息。
-- **界面内无其他外部链接**：电话只显示号码，不跳转；官网、台风路径和数据来源不再作为链接出现。唯一新增的下载入口是一个按钮，由脚本触发 ZIP 下载，不进行页面跳转。
+- **界面内无其他外部链接**：电话只显示号码，不跳转；官网、台风路径和数据来源不再作为链接出现。下载入口是按钮，由脚本触发文件下载，不进行页面跳转。
 
 ## 数据来源
 
@@ -85,6 +89,7 @@ Windows 也可以直接双击 `start-preview.bat`：它会启动本地服务器�
 
 PWA 需要 **HTTPS** 或 **localhost** 才能安装和注册 Service Worker。
 
+- **Android 手机**：在“我的 → 安装到桌面”点击“下载安卓 APK”，下载完成后允许“安装未知应用”即可安装；也可以直接使用上面的 APK 下载地址。APK 已把网页界面打进安装包，打开后无需联网也能看到界面，天气数据仍来自官方接口。
 - **Chrome / Edge（桌面）**：地址栏右侧会出现安装图标；也可以进入浏览器菜单选择“安装应用”。页面“我的 → 安装到桌面”也有入口。
 - **Android Chrome**：菜单 → “安装应用”或“添加到主屏幕”。
 - **iPhone Safari**：分享按钮 → “添加到主屏幕”。
@@ -92,7 +97,17 @@ PWA 需要 **HTTPS** 或 **localhost** 才能安装和注册 Service Worker。
 
 ![安装到桌面与下载入口](screenshots/me-install.png)
 
-当前交付是可安装的 **PWA 原型**，不是原生 APK。后续如果需要原生安装包，可以用 Capacitor 或 Trusted Web Activity 包装；本轮没有使用 Android SDK 打包。
+iPhone / iPad 会自动隐藏 APK 按钮，并显示对应的安装提示：
+
+![iPhone 安装提示](screenshots/me-install-ios.png)
+
+当前交付包含三种形态：
+
+- **PWA 网页版**：跨平台，安装后像 App 一样打开；
+- **Android APK**：由 GitHub Actions 自动构建的 Android WebView 封装版，直接下载安装、不需要解压；目前使用开发签名，适合班级演示和同学间安装测试；
+- **iPhone / iPad**：没有 APK（iOS 不能安装 APK）。请使用 Safari 的“分享 → 添加到主屏幕”；如果以后需要真正上架 App Store 的 iOS 原生版本，需要 Apple 开发者账号和签名。
+
+APK 是基于当前网页版的包装，不是重新开发的原生界面。后续如果更新网页功能，需要重新构建 APK；仓库里的 GitHub Actions 工作流会自动完成构建。
 
 ## 预警提醒的限制
 
@@ -129,7 +144,14 @@ zhuhai-weather-app/
 ├── tests/
 │   └── logic.test.mjs         # 数据标准化和预警规则的单元测试
 ├── tools/
-│   └── generate_icons.py      # 生成 PWA 图标（需要 Pillow）
+│   ├── generate_icons.py      # 生成 PWA 图标（需要 Pillow）
+│   └── sync-android-assets.mjs # 把网页资源同步进 Android 工程
+├── android/                   # Android WebView 封装工程
+├── downloads/
+│   ├── zhuhai-weather-app.zip # 源码压缩包
+│   └── zhuhai-weather-campus.apk # Android 安装包
+├── .github/workflows/
+│   └── build-apk.yml          # GitHub Actions 自动构建 APK
 └── README.md
 ```
 
@@ -151,10 +173,11 @@ npm test
 
 ### 为什么用 PWA
 
-- 一个人可以完成，无需 Android SDK、账号系统或支付；
+- 网页版一个人可以完成，无需账号系统或支付；
+- Android 安装包由 GitHub Actions 使用云端 Android SDK 构建，本地不需要安装 Android Studio；
 - 手机和电脑都能用，安装后像 App 一样打开；
 - 可以离线保存上次数据；
-- 后续可以作为 Web 原型展示，再考虑打包成原生 App。
+- 后续如果获得设备或正式签名，可以再考虑真正上架的原生 App。
 
 ### 为什么不做“实时预警服务”
 
