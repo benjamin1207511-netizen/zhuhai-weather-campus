@@ -5,6 +5,13 @@
 
 > **这不是珠海市气象局官方发布的应用。** 它使用珠海市气象局官网的公开数据，是一个学生作品原型；与官方没有隶属、合作或授权关系。正式发布、使用官方名称或标识前，需要取得官方许可。
 
+## 在线访问与下载
+
+- 在线网站：<https://benjamin1207511-netizen.github.io/zhuhai-weather-campus/>
+- 源码仓库：<https://github.com/benjamin1207511-netizen/zhuhai-weather-campus>
+- 下载源代码：打开仓库后点击 **Code → Download ZIP**，或在 Releases 中下载 `zhuhai-weather-app.zip`。
+- 安装为 App：用 Chrome / Edge 打开在线网站，使用地址栏安装图标或菜单中的“安装应用”；手机 Chrome 可“添加到主屏幕”，iPhone Safari 可“分享 → 添加到主屏幕”。
+
 ![首页截图](screenshots/home.png)
 
 | 预警页 | 深色模式 |
