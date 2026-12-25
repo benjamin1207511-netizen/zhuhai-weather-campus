@@ -1,25 +1,25 @@
 {
   "source": "香港天文台区域降雨临近预报",
   "sourceUrl": "https://data.weather.gov.hk/weatherAPI/hko_data/F3/Gridded_rainfall_nowcast.csv",
-  "updatedAt": "2026-12-25T14:00:00+08:00",
+  "updatedAt": "2026-12-25T21:36:00+08:00",
   "periodMinutes": 30,
   "units": "mm per 30 minutes",
   "periods": [
     {
-      "endingAt": "2026-12-25T14:30:00+08:00",
-      "endingLocal": "14:30"
+      "endingAt": "2026-12-25T22:06:00+08:00",
+      "endingLocal": "22:06"
     },
     {
-      "endingAt": "2026-12-25T15:00:00+08:00",
-      "endingLocal": "15:00"
+      "endingAt": "2026-12-25T22:36:00+08:00",
+      "endingLocal": "22:36"
     },
     {
-      "endingAt": "2026-12-25T15:30:00+08:00",
-      "endingLocal": "15:30"
+      "endingAt": "2026-12-25T23:06:00+08:00",
+      "endingLocal": "23:06"
     },
     {
-      "endingAt": "2026-12-25T16:00:00+08:00",
-      "endingLocal": "16:00"
+      "endingAt": "2026-12-25T23:36:00+08:00",
+      "endingLocal": "23:36"
     }
   ],
   "districts": {
@@ -41,9 +41,9 @@
         0.0,
         0.0,
         0.0,
-        0.01
+        0.0
       ],
-      "twoHour": 0.01
+      "twoHour": 0.0
     },
     "金湾区": {
       "gridLat": 22.142,
@@ -51,10 +51,10 @@
       "values": [
         0.0,
         0.0,
-        0.01,
-        0.02
+        0.0,
+        0.0
       ],
-      "twoHour": 0.03
+      "twoHour": 0.0
     }
   }
 }
