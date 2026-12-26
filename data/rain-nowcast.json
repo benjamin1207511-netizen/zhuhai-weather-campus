@@ -1,25 +1,25 @@
 {
   "source": "香港天文台区域降雨临近预报",
   "sourceUrl": "https://data.weather.gov.hk/weatherAPI/hko_data/F3/Gridded_rainfall_nowcast.csv",
-  "updatedAt": "2026-12-27T00:12:00+08:00",
+  "updatedAt": "2026-12-27T04:12:00+08:00",
   "periodMinutes": 30,
   "units": "mm per 30 minutes",
   "periods": [
     {
-      "endingAt": "2026-12-27T00:42:00+08:00",
-      "endingLocal": "00:42"
+      "endingAt": "2026-12-27T04:42:00+08:00",
+      "endingLocal": "04:42"
     },
     {
-      "endingAt": "2026-12-27T01:12:00+08:00",
-      "endingLocal": "01:12"
+      "endingAt": "2026-12-27T05:12:00+08:00",
+      "endingLocal": "05:12"
     },
     {
-      "endingAt": "2026-12-27T01:42:00+08:00",
-      "endingLocal": "01:42"
+      "endingAt": "2026-12-27T05:42:00+08:00",
+      "endingLocal": "05:42"
     },
     {
-      "endingAt": "2026-12-27T02:12:00+08:00",
-      "endingLocal": "02:12"
+      "endingAt": "2026-12-27T06:12:00+08:00",
+      "endingLocal": "06:12"
     }
   ],
   "districts": {
@@ -27,12 +27,12 @@
       "gridLat": 22.268,
       "gridLon": 113.579,
       "values": [
-        0.03,
-        0.03,
-        0.03,
-        0.03
+        0.0,
+        0.0,
+        0.0,
+        0.0
       ],
-      "twoHour": 0.12
+      "twoHour": 0.0
     },
     "斗门区": {
       "gridLat": 22.214,
