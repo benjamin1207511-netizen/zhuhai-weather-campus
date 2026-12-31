@@ -1,25 +1,25 @@
 {
   "source": "香港天文台区域降雨临近预报",
   "sourceUrl": "https://data.weather.gov.hk/weatherAPI/hko_data/F3/Gridded_rainfall_nowcast.csv",
-  "updatedAt": "2026-12-31T11:36:00+08:00",
+  "updatedAt": "2026-12-31T19:36:00+08:00",
   "periodMinutes": 30,
   "units": "mm per 30 minutes",
   "periods": [
     {
-      "endingAt": "2026-12-31T12:06:00+08:00",
-      "endingLocal": "12:06"
+      "endingAt": "2026-12-31T20:06:00+08:00",
+      "endingLocal": "20:06"
     },
     {
-      "endingAt": "2026-12-31T12:36:00+08:00",
-      "endingLocal": "12:36"
+      "endingAt": "2026-12-31T20:36:00+08:00",
+      "endingLocal": "20:36"
     },
     {
-      "endingAt": "2026-12-31T13:06:00+08:00",
-      "endingLocal": "13:06"
+      "endingAt": "2026-12-31T21:06:00+08:00",
+      "endingLocal": "21:06"
     },
     {
-      "endingAt": "2026-12-31T13:36:00+08:00",
-      "endingLocal": "13:36"
+      "endingAt": "2026-12-31T21:36:00+08:00",
+      "endingLocal": "21:36"
     }
   ],
   "districts": {
